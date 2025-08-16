@@ -1,0 +1,13 @@
+﻿@page "/answer-details-form/{UserResponseId:guid}"
+
+<PageTitle>@Layout.PageTitle</PageTitle>
+
+<Back />
+
+<div class="question-answer-form">
+    @if (TrainingDetails.Id != Guid.Empty)
+    {
+        <TrainingViewDetails TrainingId="@TrainingDetails.Id"/>
+    }
+    <UserResponseDetails UserResponseId="UserResponseId" />
+</div>

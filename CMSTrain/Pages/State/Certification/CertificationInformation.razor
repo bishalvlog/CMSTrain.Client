@@ -1,0 +1,52 @@
+﻿<div class="certificate" style="overflow: hidden;">
+    <div class="certificate-header">
+        <div class="custom-container">
+            <div class="logo-wrapper">
+                <MudImage Src="@TrainingCertificationConfiguration.Certification.PrimaryColor" Height="110" Width="190" />
+            </div>
+            <h1>CERTIFICATE<br> <span>of Participation</span></h1>
+        </div>
+    </div>
+    <div class="certificate-details">
+        <div class="certificate-body">
+            <div class="top-content">
+                <div class="custom-container">
+                    <p>This certificate is proudly presented to</p>
+                </div>
+            </div>
+            <div class="bottom-content" style="background-color: @TrainingCertificationConfiguration.Certification.PrimaryColor;">
+                <span class="trapezoid trapezoid-1" style="border-bottom: 35px solid @TrainingCertificationConfiguration.Certification.SecondaryColor; border-right: 15px solid transparent; border-left: 0 solid transparent;"></span>
+                <span class="trapezoid trapezoid-2" style="border-bottom: 35px solid @TrainingCertificationConfiguration.Certification.SecondaryColor; border-left: 15px solid transparent; border-right: 0 solid transparent;"></span>
+                <div class="custom-container">
+                    <h2>
+                        @Certification.CertificationDetails.Candidate
+                    </h2>
+                    <p>
+                        for active involvement and successful completion of<br>"@Certification.CertificationDetails.Training" Training conducted by CMS Connect Pvt. Ltd.
+                    </p>
+                    <p>
+                        @Certification.CertificationDetails.Date
+                    </p>
+                </div>
+                <span class="trapezoid trapezoid-3" style="border-top: 35px solid @TrainingCertificationConfiguration.Certification.SecondaryColor; border-left: 15px solid transparent; border-right: 15px solid transparent;"></span>
+            </div>
+        </div>
+        <div class="certificate-footer">
+            <div class="custom-container">
+                <div class="certificate-footer__inner">
+                    <div class="logo-wrapper">
+                        <img src="http://connectcms.com.np:5195/resources/cms.png" alt="CMS Connect Logo" height="115" width="165">
+                    </div>
+                    <div class="logo-wrapper">
+                        <MudImage Src="@TrainingCertificationConfiguration.Certification.SecondaryLogo" Height="170" Width="140" />
+                    </div>
+                    <div class="facilitator">
+                        <MudImage Src="@TrainingCertificationConfiguration.Certification.Signature" Height="140" Width="170" />
+                        <h3>Singh Bahadur Moktan</h3>
+                        <h4>Facilitator</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

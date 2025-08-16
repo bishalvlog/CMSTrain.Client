@@ -1,0 +1,13 @@
+﻿using System.Reflection;
+
+namespace CMSTrain.Client;
+
+public partial class App
+{
+    private readonly List<Assembly> _lazyLoadedAssemblies = [];
+
+    protected override void OnInitialized()
+    {
+        _lazyLoadedAssemblies.Add(typeof(App).Assembly);
+    }
+}

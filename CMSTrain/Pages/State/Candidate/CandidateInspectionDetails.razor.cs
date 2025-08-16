@@ -1,0 +1,132 @@
+﻿using MudBlazor;
+using CMSTrain.Client.Models.Base;
+using Microsoft.AspNetCore.Components;
+using CMSTrain.Client.Models.Constants;
+using CMSTrain.Client.Service.Extensions;
+using CMSTrain.Client.Models.Responses.TrainingInspection;
+
+namespace CMSTrain.Client.Pages.State.Candidate;
+
+public partial class CandidateInspectionDetails
+{
+    [Parameter] public Guid TrainingCandidateId { get; set; }
+    
+    protected override async Task OnInitializedAsync()
+    {
+        await GetAllAssignedTrainingInspectionsForCandidate();
+    }
+
+    #region Search
+    private string _search = string.Empty;
+    
+    private string Search
+    {
+        get => _search;
+        set
+        {
+            if (_search == value) return;
+            _search = value;
+            _ = OnSearchInputAsync(_search);
+        }
+    }
+    
+    private async Task OnSearchInputAsync(string search)
+    {
+        Search = search;
+        
+        await GetAllAssignedTrainingInspectionsForCandidate();
+    }
+    #endregion
+    
+    #region Training Candidate Questionnaires (with Subordinates)
+    private CollectionDto<GetTrainingInspectionDto>? Inspections { get; set; }
+
+    private async Task UpdatePageNumber(int pageNumber)
+    {
+        await GetAllAssignedTrainingInspectionsForCandidate(pageNumber: pageNumber);
+    }
+
+    private async Task UpdatePageSize(int pageSize)
+    {
+        await GetAllAssignedTrainingInspectionsForCandidate(pageSize: pageSize);
+    }
+    
+    private async Task GetAllAssignedTrainingInspectionsForCandidate(int pageNumber = Constants.Pagination.Page, int pageSize = Constants.Pagination.Size)
+    {
+        try
+        {
+            var result = await TrainingInspectionService.GetAllAssignedTrainingInspectionsForTrainingCandidate(TrainingCandidateId, pageNumber, pageSize, Search);
+
+            if (result?.Result is null)
+            {
+                SnackbarService.ShowSnackbar(result?.Message ?? Constants.Message.ExceptionMessage, Severity.Error, Variant.Outlined);
+                return;
+            }
+            
+            Inspections = result;
+            
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            SnackbarService.ShowSnackbar(ex.Message, Severity.Error, Variant.Outlined);
+        }
+    }
+    #endregion
+
+    #region Training Inspection Questionnaire Details
+    private bool IsTrainingInspectionQuestionnaireDetailsModalOpen { get; set; }
+    
+    private GetCandidateTrainingInspectionDto CandidateTrainingInspectionDetails { get; set; } = new();
+    
+    private void OpenCloseTrainingInspectionQuestionnaireDetailsModal()
+    {
+        IsTrainingInspectionQuestionnaireDetailsModalOpen = !IsTrainingInspectionQuestionnaireDetailsModalOpen;
+        
+        StateHasChanged();
+    }
+    
+    private async Task OpenTrainingInspectionQuestionnaireDetailsModal(Guid trainingInspectionId)
+    {
+        try
+        {
+            var result = await TrainingInspectionService.GetCandidateTrainingInspectionDetailsForTrainingCandidate(TrainingCandidateId, trainingInspectionId);
+
+            if (result?.Result is null)
+            {
+                SnackbarService.ShowSnackbar(result?.Message ?? Constants.Message.ExceptionMessage, Severity.Error, Variant.Outlined);
+                
+                return;
+            }
+
+            CandidateTrainingInspectionDetails = result.Result ?? new GetCandidateTrainingInspectionDto();
+            
+            CandidateTrainingInspectionDetails.ImageUrl = CandidateTrainingInspectionDetails.ImageUrl != null 
+                ? FileManager.FetchFileUrl(CandidateTrainingInspectionDetails.ImageUrl, Constants.FilePath.InspectionImagesFilePath) 
+                : "images/dummy-img.png";
+            
+            OpenCloseTrainingInspectionQuestionnaireDetailsModal();
+        }
+        catch (Exception ex)
+        {
+            SnackbarService.ShowSnackbar(ex.Message, Severity.Error, Variant.Outlined);
+        }
+    }
+    #endregion
+    
+    #region Questionnaire and Answer Navigation
+    private void NavigateToAnswerDetailsForm(Guid userResponseId, string strategicType)
+    {
+        var strategyType = strategicType.ToInspectionTypeString();
+        
+        NavigationManager.NavigateTo(strategyType switch
+        {
+            InspectionType.SwotAnalysis => $"/strategic-trait-responses/{userResponseId}",
+            InspectionType.PersonalityTest => $"/personality-test-response/{userResponseId}",
+            InspectionType.PersonalAssessment => $"/assessment-details-form/{userResponseId}",
+            InspectionType.Feedback => $"/feedback-details-form/{userResponseId}",
+            _ => $"answer-details-form/{userResponseId}"
+        });
+    }
+    #endregion
+}

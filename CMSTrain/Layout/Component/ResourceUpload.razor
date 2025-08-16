@@ -1,0 +1,17 @@
+﻿<MudFileUpload T="IBrowserFile" FilesChanged="OnResourceUpload" accept="@AcceptedExtensions" Class="file-upload">
+    <ActivatorContent>
+        <MudPaper Elevation="0" Class="d-flex align-items-center justify-space-between rounded">
+            <MudText Typo="Typo.subtitle2" Class="text-dark">
+                @if (IsUploadedFileValid && !string.IsNullOrEmpty(FileName))
+                {
+                    @FileName
+                }
+                else
+                {
+                    @FileUploadedMessage
+                }
+            </MudText>
+            <MudIconButton Icon="@Icons.Material.Outlined.FileUpload" DropShadow="false" Color="Color.Primary" Variant="Variant.Outlined" />
+        </MudPaper>
+    </ActivatorContent>
+</MudFileUpload>

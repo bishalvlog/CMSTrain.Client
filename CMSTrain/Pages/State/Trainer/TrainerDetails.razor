@@ -1,0 +1,113 @@
+﻿@if (Trainers is null)
+{
+    <Loader/>
+}
+else
+{
+    <div class="trainer inner-padding">
+        <div class="filter d-flex justify-content-between align-items-center mb-4 gap-3 flex-wrap">
+            <div class="filter-left d-flex align-items-center gap-x-2">
+                <MudTextField T="string" @bind-Value="Search" Immediate="true" Placeholder="Search" Variant="Variant.Text" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Class="search-input text-dark"/>
+                <DisplayFormat IsDisplayedAsGrid="IsDisplayedAsGrid" IsDisplayedAsGridChanged="HandleDisplayFormatChange"/>
+            </div>
+            @if (!IsTrainerForTraining && IsAssignable)
+            {
+                <div class="inspection__header-right">
+                    <MudButton Color="Color.Primary" Class="btn btn--md" DropShadow="false" Variant="Variant.Filled" OnClick="OpenClassAssignedTrainerDetails" StartIcon="@Icons.Material.Filled.Add">Assign Trainers</MudButton>
+                </div>
+            }
+        </div>
+
+        @if (IsDisplayedAsGrid)
+        {
+            <div class="row gap-y-5 trainer-grid">
+                @foreach (var trainer in Trainers.Result)
+                {
+                    <div class="col-xxl-3 col-xl-4 col-md-6 col-12">
+                        <MudCard class="trainer-card custom-card pa-6 position-relative" Elevation="0">
+                            <Avatar Name="@trainer.Name" ImageUrl="@trainer.ImageUrl" FilePath="@Constants.FilePath.UsersImagesFilePath"/>
+                            <MudCardContent class="pa-0 d-flex flex-column gap-y-4">
+                                <div class="trainer-info text-center">
+                                    <MudText Typo="Typo.subtitle1" HtmlTag="h3" Class="fw-bold text-dark mb-1">@trainer.Name</MudText>
+                                    <MudText Typo="Typo.body2" class="text-normal">@trainer.EmailAddress</MudText>
+                                </div>
+                                <div class="d-flex align-items-center justify-content-center flex-wrap gap-x-4 gap-y-4">
+                                    <div class="trainer-assigned-date text-center">
+                                        <MudText Typo="Typo.subtitle1" HtmlTag="h3" Class="fw-bold text-dark mb-2">Assigned Date</MudText>
+                                        <MudText Typo="Typo.body2" class="text-normal">@trainer.AssignedDate</MudText>
+                                    </div>
+                                    <div class="trainer-contact text-center">
+                                        <MudText Typo="Typo.subtitle1" HtmlTag="h3" Class="fw-bold text-dark mb-2">Contact Number</MudText>
+                                        <MudText Typo="Typo.body2" class="text-normal">@trainer.PhoneNumber</MudText>
+                                    </div>
+                                </div>
+                            </MudCardContent>
+                        </MudCard>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div>
+                <div class="table-responsive">
+                    <table class="table roles-table">
+                        <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Email Address</th>
+                            <th>Assigned Date</th>
+                            <th>Contact Number</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var trainer in Trainers.Result)
+                        {
+                            <tr>
+                                <td>@(Trainers.Result.IndexOf(trainer) + 1).</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <Avatar Name="@trainer.Name" ImageUrl="@trainer.ImageUrl" FilePath="@Constants.FilePath.UsersImagesFilePath" Height="40" Width="40"/>
+                                        @trainer.Name
+                                    </div>
+                                </td>
+                                <td>@trainer.EmailAddress</td>
+                                <td>@trainer.AssignedDate</td>
+                                <td>@trainer.PhoneNumber</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+
+        <Pagination PageCount="Trainers.TotalPages"
+                    SelectedPageSize="Trainers.PageSize"
+                    DisplayedRecords="Trainers.DisplayCount"
+                    TotalRecords="Trainers.TotalCount"
+                    OnPageNumberChange="UpdatePageNumber"
+                    OnPageSizeChange="UpdatePageSize"/>
+    </div>
+
+    if (IsAssignTrainersModalOpen)
+    {
+        <ModalLayout T="@AssignTrainersDto"
+                     Module="Class Details"
+                     Title="Trainer Assignment"
+                     Description="Please select the trainers you want to assign to the respective class"
+                     SubmitColor="Color.Primary"
+                     Size="modal-lg"
+                     OnSave="@AssignTrainerToClasses"
+                     SubmitLabel="Save"
+                     CancelLabel="Discard">
+            <MudTreeView Hover ReadOnly="false" TriState="true" @bind-SelectedValues="AssignedTrainerIds" SelectionMode="SelectionMode.MultiSelection" CheckBoxColor="Color.Info" Class="tree-view-upload">
+                @foreach (var trainer in TrainerList)
+                {
+                    <MudTreeViewItem T="Guid" Text="@GetUserDisplayName(trainer)" Value="@trainer.Id"/>
+                }
+            </MudTreeView>
+        </ModalLayout>
+    }
+}
